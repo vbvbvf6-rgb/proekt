@@ -1,0 +1,416 @@
+<!-- # static/index.html -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vaibgram</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body data-theme="dark">
+  <div class="app-bg"></div>
+
+  <div id="authModal" class="auth-modal">
+    <div class="auth-card glass">
+      <h1>Vaibgram</h1>
+      <p>Войдите или зарегистрируйтесь по имени пользователя</p>
+      <button id="qrLoginBtn" class="btn secondary">Войти по QR</button>
+      <div class="auth-row">
+        <input id="usernameInput" type="text" placeholder="Введите username..." maxlength="32" />
+        <small style="color: var(--muted); font-size: 12px;">Рекомендуем использовать имя ник на английском</small>
+      </div>
+      <div class="auth-row">
+        <input id="pinInput" type="password" placeholder="PIN (5 цифр)" maxlength="5" inputmode="numeric" />
+      </div>
+      <div class="auth-row">
+        <input id="otpInput" type="text" placeholder="2FA код (если включен)" maxlength="6" inputmode="numeric" />
+      </div>
+      <div class="auth-actions">
+        <button id="registerBtn" class="btn primary">Регистрация</button>
+        <button id="loginBtn" class="btn">Логин</button>
+      </div>
+      <div id="authError" class="auth-error"></div>
+    </div>
+  </div>
+
+  <div id="ageConfirmModal" class="auth-modal hidden">
+    <div class="auth-card glass">
+      <h1>Проверка возраста</h1>
+      <p>Введите свой возраст, чтобы продолжить.</p>
+      <div class="auth-row">
+        <input id="ageInput" type="number" placeholder="Ваш возраст" min="1" />
+      </div>
+      <div class="auth-actions">
+        <button id="confirmAgeBtn" class="btn primary">Подтвердить</button>
+      </div>
+      <div id="ageError" class="auth-error"></div>
+    </div>
+  </div>
+
+  <div id="qrModal" class="auth-modal hidden">
+    <div class="auth-card glass">
+      <h1>Вход по QR</h1>
+      <p>Отсканируйте QR-код. Для демо можно проверить вход прямо сейчас.</p>
+      <div id="qrCodeContainer" class="qr-code-box"></div>
+      <div class="qr-action-row">
+        <button id="verifyQrBtn" class="btn primary hidden">Проверить QR</button>
+      </div>
+      <button id="closeQrBtn" class="btn">Закрыть</button>
+    </div>
+  </div>
+
+  <div id="createRoomModal" class="auth-modal hidden">
+    <div class="auth-card glass">
+      <h1>Создать канал</h1>
+      <div class="auth-row">
+        <input id="roomNameInput" type="text" placeholder="Название канала..." maxlength="64" />
+      </div>
+      <div class="auth-actions">
+        <button id="createRoomConfirmBtn" class="btn primary">Создать</button>
+        <button id="closeRoomBtn" class="btn">Отмена</button>
+      </div>
+      <div id="roomError" class="auth-error"></div>
+    </div>
+  </div>
+  <div id="messageModal" class="auth-modal hidden">
+    <div class="auth-card glass message-modal-card">
+      <h1>Vaibgram</h1>
+      <p id="messageModalText">...</p>
+      <div class="auth-actions">
+        <button id="closeMessageBtn" class="btn primary">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="dialogModal" class="auth-modal hidden">
+    <div class="auth-card glass message-modal-card">
+      <h1 id="dialogModalTitle">Подтвердите</h1>
+      <p id="dialogModalText">...</p>
+      <div class="auth-row">
+        <input id="dialogModalInput" type="text" placeholder="" />
+      </div>
+      <div class="auth-actions">
+        <button id="dialogConfirmBtn" class="btn primary">OK</button>
+        <button id="dialogCancelBtn" class="btn">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="deepSeekModal" class="overlay hidden">
+    <div class="settings-card glass">
+      <div class="settings-header">
+        <h3>Deep Seek включен</h3>
+        <button id="closeDeepSeekBtn" class="icon-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="settings-content">
+        <p>Deep Seek помогает защитить чат, сохраняя вашу беседу в рамках безопасного общения.</p>
+        <ul class="deepseek-info">
+          <li>Защищает чат от фишинга и подозрительных ссылок</li>
+          <li>Показывает только важные уведомления безопасности</li>
+          <li>Не мешает общению и не раскрывает личные данные</li>
+        </ul>
+        <div class="settings-actions">
+          <button id="enableDeepSeekBtn" class="btn primary">Понял</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="app" class="layout hidden">
+    <aside class="sidebar glass">
+      <div class="brand">
+        <img id="currentUserAvatar" class="brand-avatar" src="/static/assets/default-avatar.svg" alt="">
+        <div>
+          <h2>Vaibgram</h2>
+          <small id="currentUserLabel">...</small>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button id="themeToggle" class="icon-btn" title="Toggle theme"><i class="fa-solid fa-moon"></i></button>
+        <button id="settingsBtn" class="icon-btn" title="Настройки"><i class="fa-solid fa-gear"></i></button>
+        <button id="economyBtn" class="icon-btn" title="Валюта и задания"><i class="fa-solid fa-coins"></i></button>
+        <button id="createRoomBtn" class="icon-btn" title="ЛКМ: канал, ПКМ: группа"><i class="fa-solid fa-plus"></i></button>
+      </div>
+
+      <section>
+        <h3>Группы</h3>
+        <div id="roomsList" class="list"></div>
+      </section>
+
+      <section>
+        <h3>Контакты</h3>
+        <div id="usersList" class="list"></div>
+      </section>
+
+      <section>
+        <h3>Заявки в друзья</h3>
+        <div id="friendRequestsList" class="list"></div>
+      </section>
+
+      <section>
+        <h3>Пользователи (добавить в друзья)</h3>
+        <div id="discoverUsersList" class="list"></div>
+      </section>
+
+      <section class="support-panel">
+        <button id="supportBtn" class="btn secondary">Поддержка</button>
+        <button id="reportBugBtn" class="btn danger">Report Bug</button>
+      </section>
+    </aside>
+
+    <main class="chat-panel glass">
+      <header class="chat-header">
+        <div>
+          <button id="mobileBackBtn" class="mobile-back-btn hidden" title="Назад к контактам">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Назад</span>
+          </button>
+          <h2 id="chatTitle">Выберите комнату</h2>
+          <p id="typingLabel" class="typing-label"></p>
+        </div>
+        <div class="chat-actions">
+          <input id="searchMessagesInput" type="text" placeholder="Поиск в чате..." />
+          <button id="searchMessagesBtn" class="icon-btn" title="Искать"><i class="fa-solid fa-magnifying-glass"></i></button>
+          <button id="recordBtn" class="icon-btn" title="Записать голос"><i class="fa-solid fa-microphone"></i></button>
+          <button id="voiceCallBtn" class="icon-btn" title="Аудиозвонок"><i class="fa-solid fa-phone"></i></button>
+          <button id="videoCallBtn" class="icon-btn" title="Видеозвонок"><i class="fa-solid fa-video"></i></button>
+          <button id="chatSettingsBtn" class="icon-btn" title="Настройки чата"><i class="fa-solid fa-sliders"></i></button>
+          <button id="addRoomMemberBtn" class="icon-btn" title="Добавить в приватную комнату"><i class="fa-solid fa-user-plus"></i></button>
+          <button id="participantsBtn" class="icon-btn" title="Участники"><i class="fa-solid fa-users"></i></button>
+        </div>
+      </header>
+
+      <div id="chatPreview" class="chat-preview hidden"></div>
+      <section id="messages" class="messages"></section>
+
+      <footer class="chat-input-wrap">
+        <input id="fileInput" type="file" accept="image/*,video/*" hidden />
+        <div class="input-group">
+          <button id="attachBtn" class="icon-btn" title="Прикрепить фото или видео"><i class="fa-solid fa-paperclip"></i></button>
+          <input id="messageInput" type="text" placeholder="Сообщение" />
+          <button id="emojiBtn" class="icon-btn" title="Эмодзи"><i class="fa-solid fa-face-smile"></i></button>
+          <button id="sendBtn" class="send-btn"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+        <div id="attachmentPreview" class="attachment-preview hidden">
+          <div id="attachmentPreviewBody" class="attachment-preview-body"></div>
+          <button id="clearAttachmentPreviewBtn" class="icon-btn" type="button"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div id="emojiPanel" class="picker-panel hidden"></div>
+      </footer>
+    </main>
+
+    <aside id="participantsPanel" class="participants glass">
+      <h3>Участники</h3>
+      <div id="participantsList" class="list"></div>
+    </aside>
+  </div>
+
+  <div id="chatSettingsModal" class="overlay hidden">
+    <div class="settings-card glass">
+      <div class="settings-header">
+        <h3 id="chatSettingsTitle">Настройки чата</h3>
+        <button id="closeChatSettingsBtn" class="icon-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="settings-content">
+        <label for="chatAliasInput" class="field-label">Локальное имя собеседника (только у тебя)</label>
+        <input id="chatAliasInput" type="text" maxlength="64" placeholder="Например: Мой дизайнер" />
+        <div class="settings-actions">
+          <button id="saveChatSettingsBtn" class="btn primary">Сохранить</button>
+          <button id="muteUserBtn" class="btn">Заглушить</button>
+          <button id="blockUserBtn" class="btn danger">Заблокировать</button>
+          <button id="clearChatBtn" class="btn danger">Очистить чат</button>
+        </div>
+        <div id="chatSettingsError" class="auth-error"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="callModal" class="overlay hidden">
+    <div class="call-container glass">
+      <div class="call-header">
+        <h3 id="callTitle">Звонок</h3>
+        <div id="callStatus" class="call-status"></div>
+      </div>
+      <div class="call-grid">
+        <video id="localVideo" autoplay muted playsinline class="local-video"></video>
+        <video id="remoteVideo" autoplay playsinline class="remote-video"></video>
+      </div>
+      <div class="call-controls">
+        <button id="toggleMicBtn" class="call-control-btn" title="Выключить микрофон"><i class="fa-solid fa-microphone"></i></button>
+        <button id="toggleCameraBtn" class="call-control-btn" title="Выключить камеру"><i class="fa-solid fa-video"></i></button>
+        <button id="toggleScreenBtn" class="call-control-btn" title="Демонстрация экрана"><i class="fa-solid fa-desktop"></i></button>
+        <button id="endCallBtn" class="call-control-btn end-call" title="Завершить звонок"><i class="fa-solid fa-phone-slash"></i></button>
+      </div>
+      <div class="call-actions hidden">
+        <button id="acceptCallBtn" class="btn primary">Принять</button>
+        <button id="rejectCallBtn" class="btn danger">Отклонить</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="settingsModal" class="overlay hidden">
+    <div class="settings-card glass">
+      <div class="settings-header">
+        <h3>Настройки профиля</h3>
+        <button id="closeSettingsBtn" class="icon-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="settings-content">
+        <div class="profile-preview">
+          <img id="settingsAvatar" class="avatar-lg" src="/static/assets/default-avatar.svg" alt="">
+          <label for="avatarInput" class="avatar-upload-btn"><i class="fa-solid fa-camera"></i> Изменить фото</label>
+          <input id="avatarInput" type="file" accept="image/*" hidden />
+        </div>
+        <label class="field-label">Имя пользователя</label>
+        <input id="settingsUsernameInput" type="text" maxlength="32" />
+        <div class="settings-actions">
+          <button id="saveSettingsBtn" class="btn primary">Сохранить</button>
+          <button id="addAccountBtn" class="btn">Добавить аккаунт</button>
+          <button id="logoutBtn" class="btn danger">Выйти из аккаунта</button>
+          <button id="deleteAccountBtn" class="btn danger">Удалить аккаунт</button>
+        </div>
+        <label class="field-label mt">2FA (Google Authenticator / Authy)</label>
+        <div class="settings-actions">
+          <button id="setup2faBtn" class="btn">Сгенерировать 2FA</button>
+          <button id="enable2faBtn" class="btn primary">Включить 2FA</button>
+          <button id="disable2faBtn" class="btn danger">Выключить 2FA</button>
+        </div>
+        <input id="twofaCodeInput" type="text" maxlength="6" placeholder="Код 2FA (6 цифр)" />
+        <div id="twofaSecret" class="auth-error"></div>
+        
+        <label class="field-label mt">Звук входящего звонка</label>
+        <div class="ringtone-settings">
+          <div class="ringtone-select-wrap">
+            <select id="ringtoneSelect" class="ringtone-select">
+              <option value="classic">🔔 Classic - Классический звон</option>
+              <option value="digital">📱 Digital - Цифровой звук</option>
+              <option value="soft">🎵 Soft - Мягкий звон</option>
+              <option value="nature">🌿 Nature - Звуки природы</option>
+              <option value="modern">⭐ Modern - Современный звук</option>
+            </select>
+            <button id="testRingtoneBtn" class="btn primary" style="flex: 0 0 auto;">Прослушать</button>
+          </div>
+          <small style="color: var(--muted);">Текущий: <strong id="currentRingtoneLabel">Classic</strong></small>
+        </div>
+
+        <label class="field-label mt">Аккаунты на этом устройстве</label>
+        <div id="accountsList" class="list account-list"></div>
+        <div id="settingsError" class="auth-error"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="economyModal" class="overlay hidden">
+    <div class="settings-card glass">
+      <div class="settings-header">
+        <h3>Валюта и задания</h3>
+        <button id="closeEconomyBtn" class="icon-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="settings-content">
+        <div class="wallet-panel glass-soft">
+          <div class="wallet-header">
+            <div>
+              <h4>Валюта Vaibgram</h4>
+              <small>Купите или заработайте валюту для подарков.</small>
+            </div>
+            <div class="wallet-balance">
+              <span id="currencyBalance">0</span>
+              <small>звезд</small>
+            </div>
+          </div>
+          <div class="wallet-actions">
+            <button id="buyCurrencyBtn" class="btn primary">Купить 10 валют</button>
+            <button id="earnCurrencyBtn" class="btn">Выполнить задания</button>
+          </div>
+        </div>
+
+        <div class="task-panel glass-soft">
+          <div class="task-panel-header">
+            <h4>Задания</h4>
+            <small>Выполните задание, чтобы получить валюту.</small>
+          </div>
+          <div id="tasksList" class="task-list"></div>
+        </div>
+
+        <div class="gift-panel glass-soft">
+          <div class="gift-panel-header">
+            <h4>Магазин подарков</h4>
+            <small>Купите подарок и отправьте его другу.</small>
+          </div>
+          <div id="giftStoreList" class="gift-store"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="userProfileModal" class="overlay hidden">
+    <div class="settings-card glass">
+      <div class="settings-header">
+        <h3>Профиль пользователя</h3>
+        <button id="closeUserProfileBtn" class="icon-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="settings-content">
+        <div class="user-profile-preview">
+          <img id="userProfileAvatar" class="avatar-xl" src="/static/assets/default-avatar.svg" alt="">
+        </div>
+        <label class="field-label">Настоящий ник</label>
+        <div id="userProfileUsername" class="profile-value">@unknown</div>
+        <div id="userProfileAliasWrap" class="hidden">
+          <label class="field-label mt">Ваше локальное имя</label>
+          <div id="userProfileAlias" class="profile-value">-</div>
+        </div>
+        <div class="settings-actions">
+          <button id="openProfileChatBtn" class="btn primary">Открыть чат</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="deleteConfirmModal" class="overlay hidden">
+    <div class="settings-card glass">
+      <div class="settings-header">
+        <h3>Удалить сообщение?</h3>
+      </div>
+      <div class="settings-actions">
+        <button id="deleteForMeBtn" class="btn">Удалить у меня</button>
+        <button id="deleteForAllBtn" class="btn danger">Удалить у всех</button>
+        <button id="deleteCancelBtn" class="btn">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="createGroupModal" class="overlay hidden">
+    <div class="settings-card glass">
+      <div class="settings-header">
+        <h3>Новая группа</h3>
+        <button id="closeGroupBtn" class="icon-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="settings-content">
+        <label class="field-label">Название группы</label>
+        <input id="groupNameInput" type="text" maxlength="64" placeholder="например, team-alpha" />
+        <small>Группы до 200 человек, каналы — до 30000.</small>
+        <label class="field-label mt">Добавить друзей</label>
+        <div id="groupMembersList" class="list"></div>
+        <div class="settings-actions">
+          <button id="createGroupConfirmBtn" class="btn primary"><i class="fa-solid fa-plus"></i> Создать группу</button>
+        </div>
+        <div id="groupError" class="auth-error"></div>
+      </div>
+    </div>
+  </div>
+
+  <audio id="notifySound" preload="auto">
+    <source src="data:audio/wav;base64,UklGRoQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YWAQAAAAAICAgICAgICAgICAf39/f39/f39/f39/f4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgH9/f39/f39/f39/f39/gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIB/f39/f39/f39/f39/f4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAf39/f39/f39/f39/f4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==" type="audio/wav">
+  </audio>
+
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  <script src="/static/encryption.js"></script>
+  <script src="/static/p2p.js"></script>
+  <script src="/static/p2p-db.js"></script>
+  <script src="/static/script.js"></script>
+</body>
+</html>
